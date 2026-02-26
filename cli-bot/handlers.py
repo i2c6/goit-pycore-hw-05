@@ -2,7 +2,7 @@ import functools
 
 
 def input_error(func):
-    '''User input error handler'''
+    """User input error handler."""
     @functools.wraps(func)
     def inner(*args, **kwargs):
         try:
@@ -26,7 +26,7 @@ def parse(user_input):
 
 @input_error
 def add(args, contacts):
-    '''Adds a pair name:phone to contacts'''
+    """Adds a pair name:phone to contacts."""
     name, phone = args
     contacts[name] = phone
     return 'Contact added.'

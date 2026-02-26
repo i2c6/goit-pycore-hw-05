@@ -3,6 +3,7 @@ import pathlib
 
 
 def load(path: str | pathlib.Path) -> list:
+    """Loads the file and reads it line by line."""
     try:
         with open(path, 'r', encoding='utf-8') as f:
             return f.readlines()
@@ -15,7 +16,7 @@ def load(path: str | pathlib.Path) -> list:
 
 
 def parse_line(line: str) -> dict | None:
-    '''Parses a single log line. Expecting format: Date Time LEVEL Message.'''
+    """Parses a single log line. Expecting format: Date Time LEVEL Message."""
     parts = line.strip().split(' ', 3)
     valid_lvl = {'INFO', 'DEBUG', 'WARNING', 'ERROR'}
 
@@ -31,6 +32,7 @@ def parse_line(line: str) -> dict | None:
 
 
 def count(log_lines: list) -> dict:
+    """Counts the amount of occurrences for each level."""
     counted = {'INFO': 0, 'DEBUG': 0, 'WARNING': 0, 'ERROR': 0}
 
     for l in log_lines:
@@ -41,14 +43,15 @@ def count(log_lines: list) -> dict:
 
 
 def lvl_filter(log_lines: list, lvl: str) -> list:
+    """Filters logs by level."""
     if not lvl:
         return []
-    filtered = [i for i in log_lines if lvl in i] 
-    return filtered
+    
+    return [i for i in log_lines if (parsed := parse_line(i)) and parsed['lvl'] == lvl] 
 
 
 def out(counted: dict, filtered: list, lvl: str = None) -> None:
-    '''outputs the statistics and filtered logs to the console'''
+    """Outputs the statistics and filtered logs to the console."""
     print(f"{'Level':<10} | {'Count':<5}")
     print('-' * 18)
     
@@ -75,7 +78,8 @@ if __name__ == '__main__':
     
     if not log_lines or not parse_line(log_lines[0]):
         print('The file is empty or has an invalid format!')
-    
+        sys.exit(1)
+
     c = count(log_lines)
     f = lvl_filter(log_lines, lvl)
     out(c, f, lvl)
